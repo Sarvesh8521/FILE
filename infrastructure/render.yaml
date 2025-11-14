@@ -1,0 +1,79 @@
+services:
+  - type: web
+    name: product-import-api
+    env: python
+    plan: free
+    buildCommand: |
+      pip install -r requirements.txt
+    startCommand: |
+      gunicorn app.main:app --workers 4 --worker-class uvicorn.workers.UvicornWorker --bind 0.0.0.0:8000
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: product-import-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: product-import-redis
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALLOWED_ORIGINS
+        value: https://your-frontend-domain.onrender.com,http://localhost:3000
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_S3_BUCKET
+        value: product-imports
+      - key: AWS_REGION
+        value: us-east-1
+
+  - type: worker
+    name: product-import-worker
+    env: python
+    plan: free
+    buildCommand: |
+      pip install -r requirements.txt
+    startCommand: |
+      celery -A app.workers.tasks worker --loglevel=info
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: product-import-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: product-import-redis
+          property: connectionString
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_S3_BUCKET
+        value: product-imports
+      - key: AWS_REGION
+        value: us-east-1
+
+  - type: redis
+    name: product-import-redis
+    plan: free
+    ipAllowList: []  # Only allow internal connections
+
+  - type: pserv
+    name: product-import-db
+    plan: free
+    diskSize: 1
+    ipAllowList: []  # Only allow internal connections
+
+  - type: web
+    name: product-import-frontend
+    env: static
+    buildCommand: |
+      echo "Building frontend..."
+    staticPublishPath: ./frontend
+    envVars:
+      - key: PUBLIC_URL
+        value: https://product-import-frontend.onrender.com

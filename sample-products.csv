@@ -1,0 +1,7 @@
+sku,name,description,active
+PROD-001,Wireless Mouse,Ergonomic wireless mouse with precision tracking,true
+PROD-002,Mechanical Keyboard,RGB mechanical keyboard with blue switches,true
+prod-003,Monitor Stand,Adjustable monitor stand for ergonomic setup,true
+PROD-004,USB-C Hub,7-in-1 USB-C hub with 4K HDMI output,true
+PROD-001,Wireless Mouse Updated,Updated description for duplicate SKU,true
+PROD-005,Webcam HD,1080p HD webcam with built-in microphone,false
